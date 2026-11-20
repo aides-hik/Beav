@@ -1,0 +1,4 @@
+interface:
+  display_name: "选题初稿创作"
+  short_description: "将选题中心结果创作为独立且可继续加工的 Markdown 初稿"
+  default_prompt: "根据选题中心资料完成研究、策略、标题、正文和 Markdown 初稿保存。"

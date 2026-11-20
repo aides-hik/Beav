@@ -1,0 +1,29 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "durationInFrames": 900,
+  "title": "为什么队伍越排越长？",
+  "timingBasis": "illustrative: replace with measured narration cues before production",
+  "audioSrc": null,
+  "beats": [
+    { "id": "question", "from": 0, "to": 120, "shot": 1, "heading": "看同一条队伍", "caption": "窗口一直在办事，队伍为什么还在变长？" },
+    { "id": "imbalance", "from": 120, "to": 300, "shot": 1, "heading": "到达快，处理慢", "caption": "有人到达，也有人办完；关键是两边的速度。" },
+    { "id": "backlog", "from": 300, "to": 405, "shot": 2, "heading": "来不及处理的人留下来", "caption": "到达赶在完成前面，等待的人就积累起来。" },
+    { "id": "capacity", "from": 405, "to": 630, "shot": 3, "heading": "打开第二个窗口", "caption": "保留同一条队伍，让两个窗口一起处理。" },
+    { "id": "drain", "from": 630, "to": 840, "shot": 3, "heading": "看队伍怎样改变", "caption": "更多人办完，留在队伍里的人逐渐减少。" },
+    { "id": "result", "from": 840, "to": 900, "shot": 3, "heading": "比较速度，再决定怎么改", "caption": "判断等待，要同时看到达与处理的速度。" }
+  ],
+  "customers": [
+    { "id": "p1", "arrive": 45, "serviceFrom": 100, "serviceTo": 190, "lane": 0 },
+    { "id": "p2", "arrive": 105, "serviceFrom": 205, "serviceTo": 295, "lane": 0 },
+    { "id": "p3", "arrive": 165, "serviceFrom": 310, "serviceTo": 400, "lane": 0 },
+    { "id": "p4", "arrive": 225, "serviceFrom": 415, "serviceTo": 505, "lane": 0 },
+    { "id": "p5", "arrive": 285, "serviceFrom": 425, "serviceTo": 515, "lane": 1 },
+    { "id": "p6", "arrive": 345, "serviceFrom": 520, "serviceTo": 610, "lane": 0 },
+    { "id": "p7", "arrive": 405, "serviceFrom": 530, "serviceTo": 620, "lane": 1 },
+    { "id": "p8", "arrive": 465, "serviceFrom": 625, "serviceTo": 715, "lane": 0 },
+    { "id": "p9", "arrive": 525, "serviceFrom": 635, "serviceTo": 725, "lane": 1 },
+    { "id": "p10", "arrive": 585, "serviceFrom": 730, "serviceTo": 820, "lane": 0 }
+  ]
+}
