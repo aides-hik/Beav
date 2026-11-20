@@ -417,6 +417,17 @@ function App() {
     );
   }
 
+  // A ready custom/local LLM source is usable without an official account.
+  // Without this, users who only configure their own API are pinned to the login gate.
+  if (llmReadinessState?.ready) {
+    return (
+      <>
+        <AuthenticatedApp onOpenAppOnboarding={openAppOnboarding} />
+        <AppOnboarding open={appOnboardingOpen} onClose={closeAppOnboarding} />
+      </>
+    );
+  }
+
   if (officialAuthNeedsLogin) {
     return (
       <>
