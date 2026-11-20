@@ -716,6 +716,7 @@ fn import_legacy_store_from_db(
                     .and_then(|v| v.as_str())
                     .unwrap_or("0")
                     .to_string(),
+                automation_paused_at: None,
             });
         }
         if !imported_spaces.is_empty() {

@@ -855,6 +855,7 @@ pub fn default_store() -> AppStore {
             name: "默认空间".to_string(),
             created_at: timestamp.clone(),
             updated_at: timestamp,
+            automation_paused_at: None,
         }],
         active_space_id: "default".to_string(),
         subjects: Vec::new(),

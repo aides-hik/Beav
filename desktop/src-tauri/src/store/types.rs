@@ -9,6 +9,9 @@ pub(crate) struct SpaceRecord {
     pub(crate) name: String,
     pub(crate) created_at: String,
     pub(crate) updated_at: String,
+    // 空间级后台自动化暂停时间戳（Some = 已暂停）。与正式版 2.10.5 的空间自动化契约对齐。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) automation_paused_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

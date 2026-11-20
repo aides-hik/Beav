@@ -1904,12 +1904,37 @@ declare global {
       spaces: {
         list: () => Promise<{
           activeSpaceId?: string;
-          spaces?: Array<{ id: string; name: string; createdAt?: string; updatedAt?: string }>;
+          spaces?: Array<{
+            id: string;
+            name: string;
+            createdAt?: string;
+            updatedAt?: string;
+            automationPausedAt?: string | null;
+          }>;
         }>;
         switch: (spaceId: string) => Promise<unknown>;
         create: (payload: { name: string }) => Promise<unknown>;
         rename: (payload: { id: string; name: string }) => Promise<unknown>;
         delete: (spaceId: string) => Promise<unknown>;
+        automationGet: (spaceId?: string) => Promise<{
+          paused: boolean;
+          pausedAt?: string | null;
+          heldCount: number;
+          running: Array<{
+            executionId?: string;
+            definitionId?: string;
+            title?: string;
+            status?: string;
+            startedAt?: string | null;
+          }>;
+        }>;
+        automationSet: (payload: { spaceId?: string; paused: boolean }) => Promise<{
+          success?: boolean;
+          spaceId?: string;
+          paused?: boolean;
+          pausedAt?: string | null;
+          error?: string;
+        }>;
         onChanged: (listener: (...args: unknown[]) => void) => void;
         offChanged: (listener: (...args: unknown[]) => void) => void;
       };

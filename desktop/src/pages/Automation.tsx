@@ -22,6 +22,13 @@ interface AutomationProps {
 
 type SchedulePanel = 'mode' | 'weekday' | 'time' | null;
 
+type SpaceAutomationStatus = {
+  paused: boolean;
+  pausedAt?: string | null;
+  heldCount: number;
+  running: Array<{ executionId?: string; title?: string; status?: string }>;
+};
+
 const TIME_OPTIONS = Array.from({ length: 24 * 4 }, (_, index) => {
   const totalMinutes = index * 15;
   const hour = Math.floor(totalMinutes / 60);
@@ -158,6 +165,8 @@ export function Automation({ isActive = true, onOpenRedClawSession }: Automation
   const [busyActionId, setBusyActionId] = useState('');
   const [menuOpenId, setMenuOpenId] = useState('');
   const [menuBusyId, setMenuBusyId] = useState('');
+  const [spaceAutomation, setSpaceAutomation] = useState<SpaceAutomationStatus | null>(null);
+  const [spaceAutomationBusy, setSpaceAutomationBusy] = useState(false);
   const loadRequestRef = useRef(0);
   const scheduleControlRef = useRef<HTMLDivElement | null>(null);
   const timeMenuRef = useRef<HTMLDivElement | null>(null);
@@ -202,6 +211,49 @@ export function Automation({ isActive = true, onOpenRedClawSession }: Automation
     window.ipcRenderer.redclawRunner.onStatus(listener);
     return () => window.ipcRenderer.redclawRunner.offStatus(listener);
   }, [isActive, load]);
+
+  const loadSpaceAutomation = useCallback(async () => {
+    try {
+      const status = await window.ipcRenderer.spaces.automationGet();
+      setSpaceAutomation({
+        paused: status?.paused === true,
+        pausedAt: status?.pausedAt ?? null,
+        heldCount: Number(status?.heldCount || 0),
+        running: Array.isArray(status?.running) ? status.running : [],
+      });
+    } catch (automationError) {
+      console.warn('Failed to load space automation status:', automationError);
+    }
+  }, []);
+
+  const toggleSpaceAutomation = useCallback(async () => {
+    if (spaceAutomationBusy) return;
+    setSpaceAutomationBusy(true);
+    try {
+      const nextPaused = !(spaceAutomation?.paused ?? false);
+      const result = await window.ipcRenderer.spaces.automationSet({ paused: nextPaused });
+      if (result?.success === false) {
+        throw new Error(result?.error || '切换后台自动化失败。');
+      }
+      await loadSpaceAutomation();
+      if (nextPaused) {
+        // 暂停后正在跑完的任务需要重新拉取一次，展示“正在跑完：xxx”。
+        window.setTimeout(() => void loadSpaceAutomation(), 1500);
+      }
+    } catch (toggleError) {
+      setError(toggleError instanceof Error ? toggleError.message : String(toggleError));
+    } finally {
+      setSpaceAutomationBusy(false);
+    }
+  }, [loadSpaceAutomation, spaceAutomation?.paused, spaceAutomationBusy]);
+
+  useEffect(() => {
+    if (!isActive) return;
+    void loadSpaceAutomation();
+    const handleSpaceChanged = () => { void loadSpaceAutomation(); };
+    window.ipcRenderer.spaces.onChanged(handleSpaceChanged);
+    return () => window.ipcRenderer.spaces.offChanged(handleSpaceChanged);
+  }, [isActive, loadSpaceAutomation]);
 
   const openDialog = useCallback(() => {
     setDraft(DEFAULT_REDCLAW_AUTOMATION_DRAFT);
@@ -654,6 +706,43 @@ export function Automation({ isActive = true, onOpenRedClawSession }: Automation
 
       <main className="automation-content">
         <h1 className="automation-title">自动化</h1>
+
+        <section className="automation-section" aria-label="后台自动化">
+          <div className="automation-space-guard">
+            <div className="automation-space-guard-copy">
+              <div className="automation-space-guard-title">
+                后台自动化
+                <span className={spaceAutomation?.paused ? 'automation-space-guard-badge automation-space-guard-badge--off' : 'automation-space-guard-badge'}>
+                  {spaceAutomation?.paused ? '已暂停' : '运行中'}
+                </span>
+              </div>
+              <div className="automation-space-guard-desc">
+                暂停后本空间不再自动启动订阅更新、账号刷新、日报、定时任务、记忆整理与热点推荐。关闭状态重启后保持，手动执行不受影响。
+              </div>
+              {spaceAutomation?.paused && (
+                <div className="automation-space-guard-state">
+                  {spaceAutomation.heldCount > 0
+                    ? `${spaceAutomation.heldCount} 项排队中，打开后继续`
+                    : '当前没有排队中的任务'}
+                  {spaceAutomation.running.length > 0
+                    ? ` · 正在跑完：${spaceAutomation.running.map((task) => task.title || '未命名任务').join('、')}`
+                    : ''}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={spaceAutomation?.paused ? 'false' : 'true'}
+              aria-label="后台自动化开关"
+              disabled={spaceAutomationBusy || !spaceAutomation}
+              onClick={() => void toggleSpaceAutomation()}
+              className={spaceAutomation?.paused ? 'automation-switch' : 'automation-switch automation-switch--on'}
+            >
+              <span className="automation-switch-thumb" />
+            </button>
+          </div>
+        </section>
 
         <section className="automation-section" aria-label="当前自动化">
           <div className="automation-section-title">当前</div>

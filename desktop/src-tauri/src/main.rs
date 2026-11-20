@@ -162,6 +162,8 @@ fn main() {
             ipc_invoke,
             ipc_send,
             commands::spaces::spaces_list,
+            commands::spaces::spaces_automation_get,
+            commands::spaces::spaces_automation_set,
             commands::advisor_ops::advisors_list,
             commands::advisor_ops::advisors_list_templates,
             commands::library::knowledge_list,

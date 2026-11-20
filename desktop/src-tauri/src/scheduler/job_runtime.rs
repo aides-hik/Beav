@@ -5,13 +5,14 @@ use serde_json::{json, Value};
 
 use crate::commands::redclaw_runtime::execute_redclaw_task_run;
 use crate::events::{emit_redclaw_task_event, emit_runtime_task_checkpoint_saved};
-use crate::persistence::with_store_mut;
+use crate::persistence::{with_store, with_store_mut};
 use crate::runtime::{RedclawJobDefinitionRecord, RedclawJobExecutionRecord};
 use crate::scheduler::dead_letter::mark_dead_lettered;
 use crate::scheduler::heartbeat::start_execution_heartbeat;
 use crate::scheduler::lease::lease_execution;
 use crate::scheduler::retry::{retry_delay_ms, should_dead_letter, DEFAULT_HEARTBEAT_TIMEOUT_MS};
 use crate::store::redclaw as redclaw_store;
+use crate::store::spaces as spaces_store;
 use crate::{make_id, now_i64, now_iso, AppState, AppStore};
 
 use super::{
@@ -759,6 +760,17 @@ pub fn run_job_queue_once(
     state: &State<'_, AppState>,
     preferred_execution_id: Option<&str>,
 ) -> Result<Option<Value>, String> {
+    // 空间级后台自动化暂停：到期调度一律不启动，已排队的执行留在队列里等待恢复。
+    // 手动执行（带 preferred_execution_id）不受该开关影响。
+    if preferred_execution_id.is_none() {
+        let paused = with_store(state, |store| {
+            Ok(spaces_store::is_active_space_automation_paused(&store))
+        })?;
+        if paused {
+            return Ok(None);
+        }
+    }
+
     let prepared = with_store_mut(state, |store| {
         claim_execution(store, now_i64(), preferred_execution_id)
     })?;

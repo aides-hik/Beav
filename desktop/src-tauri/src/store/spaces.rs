@@ -17,6 +17,7 @@ pub(crate) fn create_space(
         name,
         created_at: timestamp.to_string(),
         updated_at: timestamp.to_string(),
+        automation_paused_at: None,
     };
     store.spaces.push(space.clone());
     store.active_space_id = space.id.clone();
@@ -57,6 +58,45 @@ pub(crate) fn active_workspace_snapshot(store: &AppStore) -> (String, String) {
         .map(|space| space.name.clone())
         .unwrap_or_else(|| id.clone());
     (id, name)
+}
+
+pub(crate) fn space_automation_paused_at(store: &AppStore, space_id: &str) -> Option<String> {
+    store
+        .spaces
+        .iter()
+        .find(|space| space.id == space_id)
+        .and_then(|space| space.automation_paused_at.clone())
+}
+
+pub(crate) fn active_space_automation_paused_at(store: &AppStore) -> Option<String> {
+    let space_id = active_space_id(store);
+    space_automation_paused_at(store, &space_id)
+}
+
+pub(crate) fn is_space_automation_paused(store: &AppStore, space_id: &str) -> bool {
+    space_automation_paused_at(store, space_id).is_some()
+}
+
+pub(crate) fn is_active_space_automation_paused(store: &AppStore) -> bool {
+    active_space_automation_paused_at(store).is_some()
+}
+
+pub(crate) fn set_space_automation_paused(
+    store: &mut AppStore,
+    space_id: &str,
+    paused: bool,
+    timestamp: &str,
+) -> Result<Option<String>, String> {
+    let Some(space) = store.spaces.iter_mut().find(|space| space.id == space_id) else {
+        return Err("空间不存在".to_string());
+    };
+    space.automation_paused_at = if paused {
+        Some(timestamp.to_string())
+    } else {
+        None
+    };
+    space.updated_at = timestamp.to_string();
+    Ok(space.automation_paused_at.clone())
 }
 
 pub(crate) fn replace_spaces(store: &mut AppStore, spaces: Vec<SpaceRecord>) {
